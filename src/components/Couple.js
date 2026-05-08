@@ -5,10 +5,17 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { clientData } from "@/config/clientData";
 import { Instagram, Facebook } from "lucide-react";
+import { getContent, getFontFamily } from "@/utils/language";
 
-const PersonCard = ({ person, index }) => {
+const PersonCard = ({ person, index, isGroom }) => {
   const [isActive, setIsActive] = useState(false);
   const cardRef = useRef(null);
+  
+  const prefix = isGroom ? 'groom' : 'bride';
+  const fullName = getContent(`couple.${prefix}.fullName`);
+  const description = getContent(`couple.${prefix}.description`);
+  const role = getContent(`couple.${prefix}.role`);
+  const shortName = getContent(`hero.${prefix}Name`);
 
   useEffect(() => {
     const handleClickOutside = (event) => {
@@ -36,11 +43,11 @@ const PersonCard = ({ person, index }) => {
         whileInView={{ opacity: 1, y: 0 }}
         viewport={{ once: true, margin: "-100px" }}
         transition={{ duration: 0.6, delay: index * 0.2, ease: "easeOut" }}
-        className="relative w-full aspect-[3.2/4] rounded-[30px] overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.08)] cursor-pointer mb-10" // Increased gap below photo
+        className="relative w-full aspect-[3.2/4] rounded-[30px] overflow-hidden shadow-[0_15px_40px_rgba(0,0,0,0.08)] cursor-pointer mb-10"
       >
         <Image
           src={person.image}
-          alt={person.fullName}
+          alt={fullName}
           fill
           className="object-cover object-center"
           sizes="(max-width: 768px) 100vw, 50vw"
@@ -61,14 +68,20 @@ const PersonCard = ({ person, index }) => {
                 WebkitBackdropFilter: "blur(8px)",
               }}
             >
-              <h3 className="text-3xl md:text-4xl text-white font-heading mb-4 font-medium tracking-wide">
-                {person.fullName}
+              <h3 
+                className="text-3xl md:text-4xl text-white font-medium tracking-wide mb-4"
+                style={{ fontFamily: getFontFamily('heading') }}
+              >
+                {fullName}
               </h3>
               
               <div className="w-12 h-px bg-[var(--accent)] mb-6"></div>
               
-              <p className="text-sm md:text-base text-white/95 font-body leading-relaxed mb-8 max-w-[250px]">
-                {person.description}
+              <p 
+                className="text-sm md:text-base text-white/95 leading-relaxed mb-8 max-w-[250px]"
+                style={{ fontFamily: getFontFamily('body') }}
+              >
+                {description}
               </p>
               
               {clientData.toggles.showSocialLinks && (
@@ -98,11 +111,17 @@ const PersonCard = ({ person, index }) => {
         transition={{ duration: 0.6, delay: index * 0.2 + 0.3, ease: "easeOut" }}
         className="text-center"
       >
-        <h2 className="text-3xl text-[var(--primary)] font-heading font-medium tracking-wide mb-2">
-          {person.name}
+        <h2 
+          className="text-3xl text-[var(--primary)] font-medium tracking-wide mb-2"
+          style={{ fontFamily: getFontFamily('heading') }}
+        >
+          {shortName}
         </h2>
-        <p className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)] font-montserrat font-medium">
-          {person.role}
+        <p 
+          className="text-xs uppercase tracking-[0.2em] text-[var(--text-muted)] font-medium"
+          style={{ fontFamily: getFontFamily('body') }}
+        >
+          {role}
         </p>
       </motion.div>
     </div>
@@ -116,8 +135,8 @@ export default function Couple() {
     <section className="pt-20 md:pt-[350px] pb-8 px-6 bg-[var(--background)] relative">
       <div className="max-w-6xl mx-auto flex flex-col items-center">
         <div className="flex flex-col md:flex-row gap-16 md:gap-24 justify-center items-start w-full">
-          <PersonCard person={groom} index={0} />
-          <PersonCard person={bride} index={1} />
+          <PersonCard person={groom} index={0} isGroom={true} />
+          <PersonCard person={bride} index={1} isGroom={false} />
         </div>
       </div>
     </section>

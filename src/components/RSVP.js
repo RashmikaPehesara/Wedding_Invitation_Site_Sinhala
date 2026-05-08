@@ -4,13 +4,17 @@ import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
 import { clientData } from "@/config/clientData";
 import { Send, Check } from "lucide-react";
+import { getContent, getFontFamily } from "@/utils/language";
 
 const AnimatedInput = ({ label, type = "text", value, onChange, placeholder, required }) => {
   const [isFocused, setIsFocused] = useState(false);
   
   return (
     <div className="relative w-full mb-8">
-      <label className="block text-xs md:text-sm uppercase tracking-widest text-[#1E2D2B]/70 mb-2 font-montserrat font-medium">
+      <label 
+        className="block text-xs md:text-sm uppercase tracking-widest text-[#1E2D2B]/70 mb-2 font-medium"
+        style={{ fontFamily: getFontFamily('body') }}
+      >
         {label} {required && <span className="text-[#C8A24C]">*</span>}
       </label>
       <div className="relative">
@@ -22,7 +26,8 @@ const AnimatedInput = ({ label, type = "text", value, onChange, placeholder, req
           onBlur={() => setIsFocused(false)}
           placeholder={placeholder}
           required={required}
-          className="w-full bg-transparent border-b border-[#1E2D2B]/10 py-3 text-[#1E2D2B] font-montserrat text-lg focus:outline-none placeholder:text-[#1E2D2B]/20 transition-all duration-300"
+          className="w-full bg-transparent border-b border-[#1E2D2B]/10 py-3 text-[#1E2D2B] text-lg focus:outline-none placeholder:text-[#1E2D2B]/20 transition-all duration-300"
+          style={{ fontFamily: getFontFamily('body') }}
         />
         {/* Animated Gold Underline */}
         <div className={`absolute bottom-0 left-0 h-[2px] bg-[#C8A24C] transition-all duration-500 ease-out ${isFocused ? 'w-full' : 'w-0'}`} />
@@ -33,6 +38,13 @@ const AnimatedInput = ({ label, type = "text", value, onChange, placeholder, req
 
 export default function RSVP() {
   if (!clientData.toggles.showRSVP) return null;
+
+  const labels = getContent('rsvp.labels');
+  const placeholders = getContent('rsvp.placeholders');
+  const errors = getContent('rsvp.errors');
+  const foodOptions = getContent('rsvp.foodOptions');
+  const sectionTitle = getContent('rsvp.sectionTitle');
+  const subtitle = getContent('rsvp.subtitle');
 
   const [formData, setFormData] = useState({
     name: "",
@@ -45,7 +57,6 @@ export default function RSVP() {
   });
   
   const [errorMsg, setErrorMsg] = useState("");
-
   const [isFocusedMsg, setIsFocusedMsg] = useState(false);
 
   const handleCheckboxChange = (e) => {
@@ -63,51 +74,49 @@ export default function RSVP() {
 
     // Validation
     if (!formData.name.trim() || !formData.phone.trim()) {
-      setErrorMsg("Please provide both your name and phone number.");
+      setErrorMsg(errors.required);
       return;
     }
     
     if (!formData.attending) {
-      setErrorMsg("Please select whether you will attend.");
+      setErrorMsg(errors.attendance);
       return;
     }
     
-    // Construct WhatsApp message exactly as requested
-    const attendanceText = formData.attending === "accept" ? "Joyfully Accept" : "Regretfully Decline";
+    // Construct WhatsApp message
+    const attendanceText = formData.attending === "accept" ? labels.accept : labels.decline;
     
-   let rawMessage = `*RSVP Confirmation* 💍\n\n`;
+    let rawMessage = `*RSVP Confirmation* 💍\n\n`;
+    rawMessage += `👤 ${labels.name}: ${formData.name}\n`;
+    rawMessage += `📞 ${labels.phone}: ${formData.phone}\n`;
+    rawMessage += `✅ ${labels.attendance}: ${attendanceText}\n`;
 
-rawMessage += `👤 Name: ${formData.name}\n`;
-rawMessage += `📞 Phone: ${formData.phone}\n`;
-rawMessage += `✅ Attendance: ${attendanceText}\n`;
+    if (formData.attending === "accept") {
+      rawMessage += `👥 ${labels.guests}: ${formData.guests}\n`;
+      rawMessage += `🍽️ ${labels.food}: ${
+        formData.foodPreference.length > 0
+          ? formData.foodPreference.join(", ")
+          : "None"
+      }\n`;
+      rawMessage += `⚠️ ${labels.allergies}: ${
+        formData.allergies.trim() || "None"
+      }\n`;
+    }
 
-if (formData.attending === "accept") {
-  rawMessage += `👥 Guests: ${formData.guests}\n`;
-  rawMessage += `🍽️ Food Preferences: ${
-    formData.foodPreference.length > 0
-      ? formData.foodPreference.join(", ")
-      : "None"
-  }\n`;
-  rawMessage += `⚠️ Allergies: ${
-    formData.allergies.trim() || "None"
-  }\n`;
-}
+    rawMessage += `\n💬 ${labels.message}:\n${formData.message || "-"}`;
 
-rawMessage += `\n💬 Message:\n${formData.message || "-"}`;
+    // 🔥 FORCE UTF-8 SAFE ENCODING
+    const whatsappUrl =
+      "https://api.whatsapp.com/send?phone=" +
+      clientData.whatsappNumber +
+      "&text=" +
+      encodeURIComponent(rawMessage);
 
-    // 🔥 FORCE UTF-8 SAFE ENCODING (fixes � emoji issue)
-const whatsappUrl =
-  "https://api.whatsapp.com/send?phone=" +
-  clientData.whatsappNumber +
-  "&text=" +
-  encodeURIComponent(rawMessage);
-
-window.open(whatsappUrl, "_blank");
+    window.open(whatsappUrl, "_blank");
   };
 
   return (
     <section className="pt-12 pb-24 px-4 bg-[#F8F7F4]/0 relative z-10 overflow-hidden">
-
       <div className="w-full max-w-[420px] md:max-w-[650px] mx-auto relative z-10">
         
         {/* Title Section */}
@@ -118,10 +127,18 @@ window.open(whatsappUrl, "_blank");
           transition={{ duration: 0.8 }}
           className="text-center mb-12"
         >
-          <h2 className="text-4xl md:text-5xl text-[#1E2D2B] mb-5 font-heading">We Would Be Delighted By Your Presence</h2>
+          <h2 
+            className="text-4xl md:text-5xl text-[#1E2D2B] mb-5"
+            style={{ fontFamily: getFontFamily('heading') }}
+          >
+            {sectionTitle}
+          </h2>
           <div className="w-12 h-[2px] bg-[#C8A24C] mx-auto rounded-full mb-5"></div>
-          <p className="text-[#1E2D2B]/70 font-montserrat font-medium text-sm tracking-wide">
-            Kindly respond by November 15th, 2026
+          <p 
+            className="text-[#1E2D2B]/70 font-medium text-sm tracking-wide"
+            style={{ fontFamily: getFontFamily('body') }}
+          >
+            {subtitle}
           </p>
         </motion.div>
 
@@ -135,17 +152,17 @@ window.open(whatsappUrl, "_blank");
           className="bg-white p-8 md:p-10 rounded-[24px] shadow-[0_10px_40px_rgba(0,0,0,0.05)] border border-[#1E2D2B]/[0.02]"
         >
           <AnimatedInput 
-            label="Full Name" 
-            placeholder="Kasun Silva" 
+            label={labels.name}
+            placeholder={placeholders.name}
             value={formData.name} 
             onChange={(e) => setFormData({...formData, name: e.target.value})} 
             required 
           />
           
           <AnimatedInput 
-            label="Phone Number" 
+            label={labels.phone}
             type="tel"
-            placeholder="+94 76 978 5263" 
+            placeholder={placeholders.phone}
             value={formData.phone} 
             onChange={(e) => setFormData({...formData, phone: e.target.value})} 
             required 
@@ -153,29 +170,36 @@ window.open(whatsappUrl, "_blank");
 
           {/* Attendance Selection */}
           <div className="flex flex-col gap-3 mb-8">
-            <label className="block text-xs md:text-sm uppercase tracking-widest text-[#1E2D2B]/70 mb-2 font-montserrat font-medium">Will you attend?</label>
+            <label 
+              className="block text-xs md:text-sm uppercase tracking-widest text-[#1E2D2B]/70 mb-2 font-medium"
+              style={{ fontFamily: getFontFamily('body') }}
+            >
+              {labels.attendance}
+            </label>
             <div className="flex flex-col gap-3">
               <button
                 type="button"
                 onClick={() => setFormData({...formData, attending: "accept"})}
-                className={`w-full py-4 px-6 rounded-full font-montserrat font-medium tracking-wide transition-all duration-300 active:scale-[0.98] ${
+                className={`w-full py-4 px-6 rounded-full font-medium tracking-wide transition-all duration-300 active:scale-[0.98] ${
                   formData.attending === "accept" 
                     ? "bg-[#1E2D2B] text-white shadow-[0_8px_20px_rgba(30,45,43,0.2)] border border-[#1E2D2B]" 
                     : "bg-transparent border border-[#1E2D2B]/20 text-[#1E2D2B] hover:border-[#1E2D2B]/50 hover:bg-[#1E2D2B]/5"
                 }`}
+                style={{ fontFamily: getFontFamily('body') }}
               >
-                Joyfully Accept
+                {labels.accept}
               </button>
               <button
                 type="button"
                 onClick={() => setFormData({...formData, attending: "decline"})}
-                className={`w-full py-4 px-6 rounded-full font-montserrat font-medium tracking-wide transition-all duration-300 active:scale-[0.98] ${
+                className={`w-full py-4 px-6 rounded-full font-medium tracking-wide transition-all duration-300 active:scale-[0.98] ${
                   formData.attending === "decline" 
                     ? "bg-[#1E2D2B] text-white shadow-[0_8px_20px_rgba(30,45,43,0.2)] border border-[#1E2D2B]" 
                     : "bg-transparent border border-[#1E2D2B]/20 text-[#1E2D2B] hover:border-[#1E2D2B]/50 hover:bg-[#1E2D2B]/5"
                 }`}
+                style={{ fontFamily: getFontFamily('body') }}
               >
-                Regretfully Decline
+                {labels.decline}
               </button>
             </div>
           </div>
@@ -192,12 +216,18 @@ window.open(whatsappUrl, "_blank");
                    
                    {/* Guest Count Dropdown */}
                    <div className="flex items-center justify-between mb-6 pb-6 border-b border-[#1E2D2B]/10">
-                     <label className="text-xs uppercase tracking-widest text-[#1E2D2B]/80 font-montserrat font-semibold">Guests Attending</label>
+                     <label 
+                        className="text-xs uppercase tracking-widest text-[#1E2D2B]/80 font-semibold"
+                        style={{ fontFamily: getFontFamily('body') }}
+                      >
+                        {labels.guests}
+                      </label>
                      <select 
                        value={formData.guests} 
                        onChange={e => setFormData({...formData, guests: e.target.value})}
-                       className="bg-white border border-[#1E2D2B]/10 rounded-full px-5 py-2.5 text-[#1E2D2B] font-montserrat font-bold focus:outline-none focus:ring-2 focus:ring-[#C8A24C]/30 shadow-sm appearance-none cursor-pointer text-center"
+                       className="bg-white border border-[#1E2D2B]/10 rounded-full px-5 py-2.5 text-[#1E2D2B] font-bold focus:outline-none focus:ring-2 focus:ring-[#C8A24C]/30 shadow-sm appearance-none cursor-pointer text-center"
                        style={{ 
+                         fontFamily: getFontFamily('body'),
                          backgroundImage: `url('data:image/svg+xml;utf8,<svg fill="none" viewBox="0 0 24 24" stroke="%231E2D2B"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"></path></svg>')`, 
                          backgroundRepeat: 'no-repeat', 
                          backgroundPosition: 'right 12px center', 
@@ -211,9 +241,14 @@ window.open(whatsappUrl, "_blank");
 
                    {/* Custom Checkboxes for Food */}
                    <div>
-                     <label className="block text-xs uppercase tracking-widest text-[#1E2D2B]/80 mb-4 font-montserrat font-semibold">Food Preferences</label>
+                     <label 
+                        className="block text-xs uppercase tracking-widest text-[#1E2D2B]/80 mb-4 font-semibold"
+                        style={{ fontFamily: getFontFamily('body') }}
+                      >
+                        {labels.food}
+                      </label>
                      <div className="grid grid-cols-2 gap-y-4 gap-x-2">
-                       {["Vegetarian", "Non-Veg", "Non-Pork", "Non-Beef"].map(pref => (
+                       {foodOptions.map(pref => (
                          <label key={pref} className="flex items-center gap-3 cursor-pointer group w-fit">
                            <div className="relative flex items-center justify-center w-5 h-5 rounded-[6px] border border-[#1E2D2B]/20 transition-colors duration-300 overflow-hidden shrink-0">
                              <input 
@@ -233,7 +268,12 @@ window.open(whatsappUrl, "_blank");
                                </motion.div>
                              </div>
                            </div>
-                           <span className="text-[#1E2D2B] font-montserrat text-sm font-medium">{pref}</span>
+                           <span 
+                            className="text-[#1E2D2B] text-sm font-medium"
+                            style={{ fontFamily: getFontFamily('body') }}
+                           >
+                            {pref}
+                           </span>
                          </label>
                        ))}
                      </div>
@@ -242,8 +282,8 @@ window.open(whatsappUrl, "_blank");
                    {/* Allergies */}
                    <div className="mt-6">
                      <AnimatedInput 
-                       label="Allergies (if any)" 
-                       placeholder="e.g. Peanuts, Dairy..." 
+                       label={labels.allergies}
+                       placeholder={placeholders.allergies}
                        value={formData.allergies} 
                        onChange={(e) => setFormData({...formData, allergies: e.target.value})} 
                        required={false}
@@ -256,15 +296,21 @@ window.open(whatsappUrl, "_blank");
 
           {/* Animated Textarea */}
           <div className="relative w-full mb-10 group">
-            <label className="block text-xs md:text-sm uppercase tracking-widest text-[#1E2D2B]/70 mb-2 font-montserrat font-medium">Message for the couple</label>
+            <label 
+              className="block text-xs md:text-sm uppercase tracking-widest text-[#1E2D2B]/70 mb-2 font-medium"
+              style={{ fontFamily: getFontFamily('body') }}
+            >
+              {labels.message}
+            </label>
             <div className="relative">
               <textarea 
                 value={formData.message}
                 onChange={e => setFormData({...formData, message: e.target.value})}
                 onFocus={() => setIsFocusedMsg(true)}
                 onBlur={() => setIsFocusedMsg(false)}
-                placeholder="Leave a message for the couple..."
-                className={`w-full bg-transparent border-b border-[#1E2D2B]/10 py-3 text-[#1E2D2B] font-montserrat focus:outline-none placeholder:text-[#1E2D2B]/20 transition-all duration-500 ease-out resize-none overflow-hidden ${isFocusedMsg ? 'min-h-[120px]' : 'min-h-[50px]'}`}
+                placeholder={placeholders.message}
+                className={`w-full bg-transparent border-b border-[#1E2D2B]/10 py-3 text-[#1E2D2B] focus:outline-none placeholder:text-[#1E2D2B]/20 transition-all duration-500 ease-out resize-none overflow-hidden ${isFocusedMsg ? 'min-h-[120px]' : 'min-h-[50px]'}`}
+                style={{ fontFamily: getFontFamily('body') }}
               />
               <div className={`absolute bottom-0 left-0 h-[2px] bg-[#C8A24C] transition-all duration-500 ease-out ${isFocusedMsg ? 'w-full' : 'w-0'}`} />
             </div>
@@ -275,7 +321,8 @@ window.open(whatsappUrl, "_blank");
             <motion.p 
               initial={{ opacity: 0, y: -10 }}
               animate={{ opacity: 1, y: 0 }}
-              className="text-red-500 text-sm font-montserrat font-medium text-center mb-6"
+              className="text-red-500 text-sm font-medium text-center mb-6"
+              style={{ fontFamily: getFontFamily('body') }}
             >
               {errorMsg}
             </motion.p>
@@ -284,10 +331,11 @@ window.open(whatsappUrl, "_blank");
           {/* Submit Button */}
           <button 
             type="submit"
-            className="w-full bg-[#C8A24C] text-white py-4 rounded-full flex items-center justify-center gap-3 transition-all duration-500 font-montserrat tracking-widest text-xs font-bold uppercase shadow-[0_4px_15px_rgba(201,161,59,0.2)] hover:-translate-y-1 hover:shadow-[0_15px_30px_rgba(201,161,59,0.4)] active:scale-[0.98] group animate-[pulse_3s_ease-in-out_infinite]"
+            className="w-full bg-[#C8A24C] text-white py-4 rounded-full flex items-center justify-center gap-3 transition-all duration-500 tracking-widest text-xs font-bold uppercase shadow-[0_4px_15px_rgba(201,161,59,0.2)] hover:-translate-y-1 hover:shadow-[0_15px_30px_rgba(201,161,59,0.4)] active:scale-[0.98] group animate-[pulse_3s_ease-in-out_infinite]"
+            style={{ fontFamily: getFontFamily('body') }}
           >
             <Send size={18} className="group-hover:translate-x-1 group-hover:-translate-y-1 transition-transform duration-300" />
-            Send via WhatsApp
+            {labels.submit}
           </button>
 
         </motion.form>

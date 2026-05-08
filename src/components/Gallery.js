@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import Image from "next/image";
 import { clientData } from "@/config/clientData";
 import { X, ChevronLeft, ChevronRight, Download } from "lucide-react";
+import { getContent, getFontFamily } from "@/utils/language";
 
 const flipVariants = {
   initial: { 
@@ -108,14 +109,18 @@ export default function Gallery() {
     <section className="pt-12 md:pt-16 pb-[80px] bg-[var(--background)] relative z-20">
       <div className="max-w-5xl mx-auto px-4 flex flex-col items-center relative z-10">
         
-        {/* Section Title */}
         <motion.div
           initial={{ opacity: 0, y: 20 }}
           whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true }}
           className="text-center mb-12 md:mb-16"
         >
-          <h2 className="text-4xl md:text-5xl text-[var(--primary)] mb-4 font-heading font-medium">Capturing Moments</h2>
+          <h2 
+            className="text-4xl md:text-5xl text-[var(--primary)] mb-4 font-medium"
+            style={{ fontFamily: getFontFamily('heading') }}
+          >
+            {getContent('gallery.sectionTitle')}
+          </h2>
           <div className="w-16 h-px bg-[var(--text-muted)]/30 mx-auto"></div>
         </motion.div>
 

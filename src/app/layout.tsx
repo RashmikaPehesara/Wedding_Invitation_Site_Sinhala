@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Playfair_Display, Inter, Cormorant_Garamond, Montserrat } from "next/font/google";
+import { Playfair_Display, Inter, Cormorant_Garamond, Montserrat, Noto_Sans_Sinhala, Noto_Serif_Sinhala } from "next/font/google";
 import { clientData } from "@/config/clientData";
 import SmoothScroll from "@/components/SmoothScroll";
 import "./globals.css";
@@ -14,6 +14,18 @@ const inter = Inter({
   subsets: ["latin"],
   variable: "--font-inter",
   weight: ["300", "400", "500", "600"],
+});
+
+const noto_sinhala = Noto_Sans_Sinhala({
+  subsets: ["sinhala"],
+  variable: "--font-noto-sinhala",
+  weight: ["300", "400", "500", "600", "700"],
+});
+
+const noto_serif_sinhala = Noto_Serif_Sinhala({
+  subsets: ["sinhala"],
+  variable: "--font-noto-serif-sinhala",
+  weight: ["300", "400", "500", "600", "700"],
 });
 
 const cormorant = Cormorant_Garamond({
@@ -50,7 +62,7 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body
-        className={`${playfair.variable} ${inter.variable} ${cormorant.variable} ${montserrat.variable} antialiased`}
+        className={`${playfair.variable} ${inter.variable} ${noto_sinhala.variable} ${noto_serif_sinhala.variable} ${cormorant.variable} ${montserrat.variable} antialiased`}
         style={themeVars}
       >
         <SmoothScroll>

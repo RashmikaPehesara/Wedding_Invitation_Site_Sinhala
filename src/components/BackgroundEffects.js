@@ -4,6 +4,7 @@ import { useEffect, useState, useRef } from "react";
 import { motion } from "framer-motion";
 import { clientData } from "@/config/clientData";
 import { Volume2, VolumeX } from "lucide-react";
+import { getContent } from "@/utils/language";
 
 const SymmetricalMandala = () => (
   <svg viewBox="0 0 100 100" fill="currentColor" xmlns="http://www.w3.org/2000/svg" className="w-full h-full">
@@ -235,6 +236,8 @@ export default function BackgroundEffects() {
 
           <button
             onClick={toggleMusic}
+            aria-label={isPlaying ? getContent('status.audioMute') : getContent('status.audioUnmute')}
+            title={isPlaying ? getContent('status.audioMute') : getContent('status.audioUnmute')}
             className={`fixed bottom-6 right-6 md:bottom-8 md:right-8 z-[9999] pointer-events-auto p-4 rounded-full bg-[#C8A24C] text-white shadow-[0_4px_20px_rgba(201,161,59,0.35)] active:scale-90 ${
               isPlaying ? "animate-[pulse_3s_ease-in-out_infinite]" : ""
             }`}
