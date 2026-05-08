@@ -272,10 +272,12 @@ export const clientData = {
   },
 
   theme: {
-    primary: "#1E2D2B",
-    accent: "#C9A13B",
-    background: "#F8F7F4",
-  },
+  primary: "#1E2D2B",
+  secondary: "#C9A13B",
+  accent: "#C9A13B",
+  text: "#1E2D2B",
+  background: "#F8F7F4",
+},
 
   musicFile: "/audio/romantic-bg.mp3",
 };
