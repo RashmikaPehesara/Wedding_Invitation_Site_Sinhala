@@ -41,8 +41,8 @@ const montserrat = Montserrat({
 });
 
 export const metadata: Metadata = {
-  title: `${clientData.couple.groom.name} & ${clientData.couple.bride.name} - Wedding Invitation`,
-  description: `Join us in celebrating the wedding of ${clientData.couple.groom.fullName} and ${clientData.couple.bride.fullName}.`,
+  title: `Wedding Invitation`,
+  description: `Luxury Wedding Invitation Website`,
 };
 
 export default function RootLayout({
